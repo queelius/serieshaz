@@ -102,3 +102,28 @@ test_that("Hessian matches finite-difference of score", {
     # Hessian should be symmetric
     expect_equal(hess_val, t(hess_val), tolerance = 1e-6)
 })
+
+test_that("score and Hessian do not depend on the unit of time", {
+    # Derivatives with respect to log(theta) are the same in every unit.
+    set.seed(1)
+    t <- rexp(50)
+    in_unit <- function(unit) {
+        par <- c(0.1, 1, 0.2) / unit
+        sys <- dfr_dist_series(list(dfr_gompertz(par[1], par[2]),
+                                    dfr_exponential(par[3])))
+        df <- data.frame(t = t * unit, delta = rep(c(1, 0), 25))
+        list(score = score(sys)(df) * par,
+             hessian = hess_loglik(sys)(df) * outer(par, par))
+    }
+    expect_equal(in_unit(1e6), in_unit(1), tolerance = 1e-6)
+})
+
+test_that("a unit censored at 0 adds nothing to the score", {
+    # Hazard infinite at 0, with no analytical cumulative hazard
+    pole <- dfr_dist(
+        rate = function(t, par, ...) par[1] * t^(par[1] - 1), par = 0.5)
+    sys <- dfr_dist_series(list(pole, dfr_exponential(0.1)))
+    df <- data.frame(t = c(1, 2), delta = 1)
+    with_zero <- rbind(data.frame(t = 0, delta = 0), df)
+    expect_equal(score(sys)(with_zero), score(sys)(df), tolerance = 1e-6)
+})

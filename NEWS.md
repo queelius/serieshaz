@@ -1,3 +1,21 @@
+# serieshaz (development version)
+
+* The score and Hessian were wrong for components with parameters below about
+  1e-5, unless the hazard is linear in them. Gompertz components with times in
+  hours are the usual case. `fit()` then returned meaningless estimates or
+  standard errors. Recompute any such fit.
+* A series system ignored the column names (`ob_col` and `delta_col`) set in its
+  components. A censoring column with another name was not read, so censored
+  units counted as failures. The names now carry over, and components with
+  different names are an error. Recompute fits with custom components that name
+  a censoring column other than `delta`.
+* A unit censored at time 0 stopped the fit with an error when a component had no
+  `cum_haz_rate` and an infinite hazard at 0.
+* Corrections in `flexhaz` also apply to series systems: fits no longer depend on
+  the unit of time, `surv()` and `cdf()` accept a vector of times, sampling is
+  correct on short time scales, and `mean()` and `vcov()` work. See its NEWS.
+* The ISBN in the package description belonged to another book.
+
 # serieshaz 0.2.0
 
 ## New features

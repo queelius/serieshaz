@@ -93,6 +93,11 @@
 #' Gompertz) are generally identifiable because the components have different
 #' hazard shapes.
 #'
+#' \strong{Column names}: The system reads observation times and censoring
+#' indicators from the columns named by its components (\code{ob_col} and
+#' \code{delta_col} in \code{\link[flexhaz]{dfr_dist}}). All components must
+#' use the same names.
+#'
 #' \strong{Nested series}: A \code{dfr_dist_series} is itself a
 #' \code{dfr_dist}, so it can be used as a component in another series system.
 #' The resulting nested system's hazard is the sum of all leaf-component
@@ -157,7 +162,7 @@
 #'
 #' @family series system
 #' @importFrom flexhaz dfr_dist is_dfr_dist
-#' @importFrom numDeriv jacobian grad hessian
+#' @importFrom numDeriv jacobian hessian
 #' @export
 dfr_dist_series <- function(components, par = NULL, n_par = NULL) {
     stopifnot(is.list(components), length(components) >= 1L)
@@ -167,6 +172,8 @@ dfr_dist_series <- function(components, par = NULL, n_par = NULL) {
     }
 
     m <- length(components)
+    ob_col <- shared_column(components, "ob_col")
+    delta_col <- shared_column(components, "delta_col")
 
     # Determine parameter counts per component
     if (is.null(n_par)) {
@@ -269,25 +276,16 @@ dfr_dist_series <- function(components, par = NULL, n_par = NULL) {
                     ob_col = ob_col, delta_col = delta_col, ...)
             } else {
                 # Numerical fallback per-component (lower-dim than full system)
-                cum_haz_sum_fn <- function(p) {
-                    if (!is.null(comp_j$cum_haz_rate)) {
-                        sum(comp_j$cum_haz_rate(t_obs, p, ...))
-                    } else {
-                        sum(vapply(t_obs, function(ti) {
-                            stats::integrate(
-                                function(s) comp_j$rate(s, p, ...), 0, ti
-                            )$value
-                        }, numeric(1)))
-                    }
-                }
-                cum_haz_deriv <- numDeriv::grad(cum_haz_sum_fn, par_j)
+                H_j <- flexhaz::cum_haz(comp_j)
+                cum_haz_deriv <- drop(jacobian_by_size(
+                    function(p) sum(H_j(t_obs, p, ...)), par_j))
             }
 
             # Part 2: Hazard derivative for exact observations
             # = sum_{i:exact} dh_j(t_i)/dtheta_j / h_sys(t_i)
             if (n_exact > 0) {
                 rate_at_exact <- function(p) comp_j$rate(t_exact, p, ...)
-                dh_j <- numDeriv::jacobian(rate_at_exact, par_j)
+                dh_j <- jacobian_by_size(rate_at_exact, par_j)
                 haz_deriv_term <- colSums(dh_j / h_sys_exact)
             } else {
                 haz_deriv_term <- numeric(n_par[j])
@@ -326,7 +324,7 @@ dfr_dist_series <- function(components, par = NULL, n_par = NULL) {
                 h_sys_exact <- h_sys_exact +
                     components[[j]]$rate(t_exact, par_j, ...)
                 rate_fn_j <- function(p) components[[j]]$rate(t_exact, p, ...)
-                dh_list[[j]] <- numDeriv::jacobian(rate_fn_j, par_j)
+                dh_list[[j]] <- jacobian_by_size(rate_fn_j, par_j)
             }
             inv_h <- 1 / h_sys_exact
             inv_h2 <- inv_h * inv_h
@@ -347,18 +345,9 @@ dfr_dist_series <- function(components, par = NULL, n_par = NULL) {
                     df_cens, par_j,
                     ob_col = ob_col, delta_col = delta_col, ...)
             } else {
-                cum_haz_sum_fn <- function(p) {
-                    if (!is.null(comp_j$cum_haz_rate)) {
-                        sum(comp_j$cum_haz_rate(t_obs, p, ...))
-                    } else {
-                        sum(vapply(t_obs, function(ti) {
-                            stats::integrate(
-                                function(s) comp_j$rate(s, p, ...), 0, ti
-                            )$value
-                        }, numeric(1)))
-                    }
-                }
-                cum_haz_hess <- numDeriv::hessian(cum_haz_sum_fn, par_j)
+                H_j <- flexhaz::cum_haz(comp_j)
+                cum_haz_hess <- hessian_by_size(
+                    function(p) sum(H_j(t_obs, p, ...)), par_j)
             }
 
             if (n_exact > 0) {
@@ -369,7 +358,7 @@ dfr_dist_series <- function(components, par = NULL, n_par = NULL) {
                 rate_hess_term <- matrix(0, np_j, np_j)
                 for (i in seq_len(n_exact)) {
                     ti <- t_exact[i]
-                    d2h_i <- numDeriv::hessian(
+                    d2h_i <- hessian_by_size(
                         function(p) components[[j]]$rate(ti, p, ...), par_j)
                     rate_hess_term <- rate_hess_term + d2h_i * inv_h[i]
                 }
@@ -405,6 +394,8 @@ dfr_dist_series <- function(components, par = NULL, n_par = NULL) {
     obj <- dfr_dist(
         rate = sys_rate,
         par = par,
+        ob_col = ob_col,
+        delta_col = delta_col,
         cum_haz_rate = sys_cum_haz,
         score_fn = sys_score_fn,
         hess_fn = sys_hess_fn
@@ -426,6 +417,38 @@ dfr_dist_series <- function(components, par = NULL, n_par = NULL) {
     class(obj) <- c("dfr_dist_series", existing[1L],
                     "dist_structure", existing[-1L])
     obj
+}
+
+# The column name that all components use for `field`. A system reads one data
+# frame, so different names would leave one component's column unread.
+shared_column <- function(components, field) {
+    names <- unique(vapply(components, function(comp) comp[[field]],
+                           character(1)))
+    if (length(names) != 1L) {
+        stop("components use different names for ", field, ": ",
+             paste(names, collapse = ", "), ". Set the same ", field,
+             " in every component", call. = FALSE)
+    }
+    names
+}
+
+# numDeriv takes a fixed step of 1e-4 when a parameter is below about 1e-5,
+# which is far too large for a rate per hour. Differentiating with respect to
+# each parameter relative to its size gives suitable steps at any scale.
+parameter_size <- function(par) {
+    size <- abs(as.numeric(par))
+    size[size == 0 | !is.finite(size)] <- 1
+    size
+}
+
+jacobian_by_size <- function(f, par) {
+    size <- parameter_size(par)
+    sweep(jacobian(function(z) f(z * size), par / size), 2L, size, "/")
+}
+
+hessian_by_size <- function(f, par) {
+    size <- parameter_size(par)
+    hessian(function(z) f(z * size), par / size) / outer(size, size)
 }
 
 #' Test whether an object is a dfr_dist_series

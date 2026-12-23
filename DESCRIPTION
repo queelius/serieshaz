@@ -14,7 +14,7 @@ Description: Compose multiple dynamic failure rate distributions into
     importance, reliability, dual) and the importance measures from
     'dist.structure' work directly on serieshaz objects. Methods for
     series system reliability follow Barlow and Proschan (1975,
-    ISBN:0898713692).
+    ISBN:0030858534).
 License: GPL (>= 3)
 URL: https://github.com/queelius/serieshaz,
     https://queelius.github.io/serieshaz/
@@ -26,7 +26,7 @@ RoxygenNote: 7.3.3
 Depends:
     R (>= 3.5.0)
 Imports:
-    flexhaz,
+    flexhaz (>= 0.5.3),
     algebraic.dist,
     likelihood.model,
     generics,

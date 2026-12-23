@@ -247,6 +247,8 @@ cat(sprintf("Model 2 (Weibull+Weibull): LL=%.2f, k=%d, AIC=%.2f\n", ll2, k2, aic
 cat("Preferred model (lower AIC):", ifelse(aic1 < aic2, "Model 1", "Model 2"), "\n")
 ```
 
+Model 1 generated these data, and it is the special case of Model 2 in which the second shape is 1. An AIC difference below about 2 does not separate two models, so system lifetimes alone do not tell them apart here.
+
 ### Model Assumptions
 
 Review what assumptions your model makes:
