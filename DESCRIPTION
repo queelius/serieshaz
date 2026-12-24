@@ -1,6 +1,6 @@
 Package: serieshaz
 Title: Series System Distributions from Dynamic Failure Rate Components
-Version: 0.2.0
+Version: 0.3.0
 Authors@R: person("Alexander", "Towell", , "lex@metafunctor.com",
                   role = c("aut", "cre"),
                   comment = c(ORCID = "0000-0001-6443-9897"))
@@ -26,12 +26,12 @@ RoxygenNote: 7.3.3
 Depends:
     R (>= 3.5.0)
 Imports:
-    flexhaz (>= 0.5.3),
+    flexhaz (>= 0.6.0),
     algebraic.dist,
     likelihood.model,
     generics,
     numDeriv,
-    dist.structure
+    dist.structure (>= 0.6.0)
 Suggests:
     testthat (>= 3.0.0),
     knitr,

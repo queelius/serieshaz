@@ -1,4 +1,4 @@
-# serieshaz (development version)
+# serieshaz 0.3.0
 
 * The score and Hessian were wrong for components with parameters below about
   1e-5, unless the hazard is linear in them. Gompertz components with times in
@@ -11,9 +11,11 @@
   a censoring column other than `delta`.
 * A unit censored at time 0 stopped the fit with an error when a component had no
   `cum_haz_rate` and an infinite hazard at 0.
-* Corrections in `flexhaz` also apply to series systems: fits no longer depend on
-  the unit of time, `surv()` and `cdf()` accept a vector of times, sampling is
-  correct on short time scales, and `mean()` and `vcov()` work. See its NEWS.
+* `flexhaz` 0.6.0 is now required, and its corrections also apply to series
+  systems: fits no longer depend on the unit of time, `fit()` takes `lower` and
+  `upper` instead of ignoring them, `surv()` and `cdf()` accept a vector of times,
+  sampling is correct on short time scales, and `mean()` and `vcov()` work. See
+  its NEWS. `dist.structure` 0.6.0 is required too.
 * The ISBN in the package description belonged to another book.
 
 # serieshaz 0.2.0
