@@ -13,11 +13,6 @@ intentionally **package-local**: file layout, dispatch ordering inside the
 class chain, derivative-decomposition tricks, identifiability edges, and test
 fixture conventions specific to serieshaz.
 
-CRAN status snapshot: 0.1.1 is on CRAN; the local tree is 0.2.0. With
-`dist.structure` 0.5.0 now on CRAN (landed 2026-05-07), v0.2.0 is no
-longer blocked and is being submitted in the next wave alongside
-`flexhaz` 0.5.2 and `maskedcauses` 0.10.0.
-
 ## Build and Test Commands
 
 ```bash
@@ -185,6 +180,10 @@ log-likelihood.** They exploit four structural facts:
    cumulative-hazard sum (parameter dimension `n_par[j]`), not the full system
    (dimension `sum(n_par)`). For an `m`-component system, this is roughly an
    `m`-fold speedup.
+
+   All numerical derivatives go through `jacobian_by_size()` and
+   `hessian_by_size()`, because `numDeriv` alone takes a fixed step of 1e-4 for
+   parameters below about 1e-5.
 
 3. **Hazard derivative via Jacobian**: For exact observations, the hazard
    contribution to the score is

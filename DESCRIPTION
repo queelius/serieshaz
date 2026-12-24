@@ -1,6 +1,6 @@
 Package: serieshaz
 Title: Series System Distributions from Dynamic Failure Rate Components
-Version: 0.2.0
+Version: 0.3.0
 Authors@R: person("Alexander", "Towell", , "lex@metafunctor.com",
                   role = c("aut", "cre"),
                   comment = c(ORCID = "0000-0001-6443-9897"))
@@ -14,7 +14,7 @@ Description: Compose multiple dynamic failure rate distributions into
     importance, reliability, dual) and the importance measures from
     'dist.structure' work directly on serieshaz objects. Methods for
     series system reliability follow Barlow and Proschan (1975,
-    ISBN:0898713692).
+    ISBN:0030858534).
 License: GPL (>= 3)
 URL: https://github.com/queelius/serieshaz,
     https://queelius.github.io/serieshaz/
@@ -26,12 +26,12 @@ RoxygenNote: 7.3.3
 Depends:
     R (>= 3.5.0)
 Imports:
-    flexhaz,
+    flexhaz (>= 0.6.0),
     algebraic.dist,
     likelihood.model,
     generics,
     numDeriv,
-    dist.structure
+    dist.structure (>= 0.6.0)
 Suggests:
     testthat (>= 3.0.0),
     knitr,

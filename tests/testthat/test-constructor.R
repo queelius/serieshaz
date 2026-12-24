@@ -91,3 +91,19 @@ test_that("nested series systems work", {
     # Layout: inner has 2 params, outer component has 1
     expect_equal(param_layout(outer), list(1:2, 3L))
 })
+
+test_that("the system reads the column names of its components", {
+    exponential <- function(rate, ...) {
+        dfr_dist(rate = function(t, par, ...) rep(par[1], length(t)),
+                 par = rate, ...)
+    }
+    custom <- function(rate) {
+        exponential(rate, ob_col = "hours", delta_col = "event")
+    }
+    df <- data.frame(hours = c(1, 2, 3), event = c(1, 0, 0))
+    sys <- dfr_dist_series(list(custom(0.1), custom(0.2)))
+    # Two exponentials in series are one exponential with the summed rate
+    expect_equal(loglik(sys)(df), log(0.3) - 0.3 * 6)
+
+    expect_error(dfr_dist_series(list(custom(0.1), exponential(0.2))), "ob_col")
+})

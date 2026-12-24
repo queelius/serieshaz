@@ -20,7 +20,13 @@ fitting — work automatically.
 
 ## Installation
 
-Install from [r-universe](https://queelius.r-universe.dev):
+Install from CRAN:
+
+``` r
+install.packages("serieshaz")
+```
+
+The development version is on [r-universe](https://queelius.r-universe.dev):
 
 ``` r
 install.packages("serieshaz", repos = "https://queelius.r-universe.dev")

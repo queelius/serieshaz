@@ -59,6 +59,11 @@ than individual rate parameters. Mixed-type series systems (e.g., Weibull +
 Gompertz) are generally identifiable because the components have different
 hazard shapes.
 
+\strong{Column names}: The system reads observation times and censoring
+indicators from the columns named by its components (\code{ob_col} and
+\code{delta_col} in \code{\link[flexhaz]{dfr_dist}}). All components must
+use the same names.
+
 \strong{Nested series}: A \code{dfr_dist_series} is itself a
 \code{dfr_dist}, so it can be used as a component in another series system.
 The resulting nested system's hazard is the sum of all leaf-component
