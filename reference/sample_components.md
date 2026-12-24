@@ -62,21 +62,18 @@ failures are caused by each component?
 
 [`sampler`](https://queelius.github.io/algebraic.dist/reference/sampler.html)
 for system-level sampling,
-[`component`](https://queelius.github.io/serieshaz/reference/component.md)
-to extract individual component objects,
+[`component`](https://rdrr.io/pkg/dist.structure/man/component.html) to
+extract individual component objects,
 [`dfr_dist_series`](https://queelius.github.io/serieshaz/reference/dfr_dist_series.md)
 for the constructor
 
 Other system introspection:
-[`component()`](https://queelius.github.io/serieshaz/reference/component.md),
 [`component_hazard()`](https://queelius.github.io/serieshaz/reference/component_hazard.md),
-[`ncomponents()`](https://queelius.github.io/serieshaz/reference/ncomponents.md),
 [`param_layout()`](https://queelius.github.io/serieshaz/reference/param_layout.md)
 
 ## Examples
 
 ``` r
-# \donttest{
 library(flexhaz)
 
 sys <- dfr_dist_series(list(
@@ -100,5 +97,4 @@ table(failing) / 1000
 #>     1     2     3 
 #> 0.173 0.345 0.482 
 # Proportions ~= c(1/6, 2/6, 3/6) for rates (0.1, 0.2, 0.3)
-# }
 ```

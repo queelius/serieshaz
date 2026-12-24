@@ -73,7 +73,6 @@ Other series system:
 ## Examples
 
 ``` r
-# \donttest{
 library(flexhaz)
 
 sys <- dfr_dist_series(list(
@@ -89,5 +88,4 @@ assumptions(sys)
 #> [6] "Observations are independent"                                    
 #> [7] "Censoring indicator: 1=exact, 0=right-censored, -1=left-censored"
 #> [8] "Non-informative censoring"                                       
-# }
 ```

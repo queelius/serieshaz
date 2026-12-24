@@ -1,11 +1,15 @@
 # serieshaz: Series System Distributions from Dynamic Failure Rate Components
 
-Compose multiple dynamic failure rate (DFR) distributions into series
-system distributions. A series system fails when any component fails,
-giving a system hazard equal to the sum of component hazards. The
-resulting object inherits from 'dfr_dist' so all existing methods
-(hazard, survival, CDF, density, sampling, MLE fitting) work
-automatically.
+Compose multiple dynamic failure rate distributions into series system
+distributions where the system hazard equals the sum of component
+hazards. Supports hazard, survival, cumulative distribution function,
+density, sampling, and maximum likelihood estimation fitting via the
+dfr_dist() class from 'flexhaz'. Series distributions implement the
+'dist.structure' protocol so structural queries (phi, min_paths,
+min_cuts, system_signature, structural importance, reliability, dual)
+and the importance measures from 'dist.structure' work directly on
+serieshaz objects. Methods for series system reliability follow Barlow
+and Proschan (1975, ISBN:0030858534).
 
 ## Details
 
@@ -39,11 +43,11 @@ concatenated parameter vector.
 
   Type predicate
 
-- [`ncomponents`](https://queelius.github.io/serieshaz/reference/ncomponents.md):
+- [`ncomponents`](https://rdrr.io/pkg/dist.structure/man/ncomponents.html):
 
   Number of components
 
-- [`component`](https://queelius.github.io/serieshaz/reference/component.md):
+- [`component`](https://rdrr.io/pkg/dist.structure/man/component.html):
 
   Extract a single component
 
@@ -80,3 +84,4 @@ for MLE fitting workflows
 ## Author
 
 **Maintainer**: Alexander Towell <lex@metafunctor.com>
+([ORCID](https://orcid.org/0000-0001-6443-9897))

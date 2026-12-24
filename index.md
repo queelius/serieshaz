@@ -14,7 +14,14 @@ fitting — work automatically.
 
 ## Installation
 
-Install from [r-universe](https://queelius.r-universe.dev):
+Install from CRAN:
+
+``` r
+install.packages("serieshaz")
+```
+
+The development version is on
+[r-universe](https://queelius.r-universe.dev):
 
 ``` r
 install.packages("serieshaz", repos = "https://queelius.r-universe.dev")
@@ -71,8 +78,8 @@ for (j in 1:ncomponents(server)) {
 - **MLE fitting**: Fit series system parameters to observed failure data
   with [`fit()`](https://generics.r-lib.org/reference/fit.html)
 - **Introspection**:
-  [`ncomponents()`](https://queelius.github.io/serieshaz/reference/ncomponents.md),
-  [`component()`](https://queelius.github.io/serieshaz/reference/component.md),
+  [`ncomponents()`](https://rdrr.io/pkg/dist.structure/man/ncomponents.html),
+  [`component()`](https://rdrr.io/pkg/dist.structure/man/component.html),
   [`param_layout()`](https://queelius.github.io/serieshaz/reference/param_layout.md),
   [`component_hazard()`](https://queelius.github.io/serieshaz/reference/component_hazard.md),
   [`sample_components()`](https://queelius.github.io/serieshaz/reference/sample_components.md)

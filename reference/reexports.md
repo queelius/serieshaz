@@ -12,6 +12,15 @@ to see their documentation.
   [`sampler`](https://queelius.github.io/algebraic.dist/reference/sampler.html),
   [`surv`](https://queelius.github.io/algebraic.dist/reference/surv.html)
 
+- dist.structure:
+
+  [`component`](https://rdrr.io/pkg/dist.structure/man/component.html),
+  [`min_cuts`](https://rdrr.io/pkg/dist.structure/man/min_cuts.html),
+  [`min_paths`](https://rdrr.io/pkg/dist.structure/man/min_paths.html),
+  [`ncomponents`](https://rdrr.io/pkg/dist.structure/man/ncomponents.html),
+  [`phi`](https://rdrr.io/pkg/dist.structure/man/phi.html),
+  [`system_signature`](https://rdrr.io/pkg/dist.structure/man/system_signature.html)
+
 - flexhaz:
 
   [`cum_haz`](https://queelius.github.io/flexhaz/reference/cum_haz.html),

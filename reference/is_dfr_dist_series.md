@@ -42,7 +42,6 @@ Other series system:
 ## Examples
 
 ``` r
-# \donttest{
 library(flexhaz)
 
 sys <- dfr_dist_series(list(
@@ -62,5 +61,4 @@ is_dfr_dist(single)         # TRUE
 
 is_dfr_dist_series(42)  # FALSE
 #> [1] FALSE
-# }
 ```

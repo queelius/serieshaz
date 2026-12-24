@@ -54,23 +54,20 @@ system parameter vector). This is useful for:
 
 ## See also
 
-[`component`](https://queelius.github.io/serieshaz/reference/component.md)
-to extract the full component object,
+[`component`](https://rdrr.io/pkg/dist.structure/man/component.html) to
+extract the full component object,
 [`hazard`](https://queelius.github.io/algebraic.dist/reference/hazard.html)
 for the system-level hazard,
 [`dfr_dist_series`](https://queelius.github.io/serieshaz/reference/dfr_dist_series.md)
 for the constructor
 
 Other system introspection:
-[`component()`](https://queelius.github.io/serieshaz/reference/component.md),
-[`ncomponents()`](https://queelius.github.io/serieshaz/reference/ncomponents.md),
 [`param_layout()`](https://queelius.github.io/serieshaz/reference/param_layout.md),
 [`sample_components()`](https://queelius.github.io/serieshaz/reference/sample_components.md)
 
 ## Examples
 
 ``` r
-# \donttest{
 library(flexhaz)
 
 sys <- dfr_dist_series(list(
@@ -88,5 +85,4 @@ h1(t) + h2(t)  # 0.3
 #> [1] 0.3
 h_sys(t)        # 0.3 (same!)
 #> [1] 0.3
-# }
 ```

@@ -52,7 +52,6 @@ Other series system:
 ## Examples
 
 ``` r
-# \donttest{
 library(flexhaz)
 
 sys <- dfr_dist_series(list(
@@ -70,5 +69,4 @@ print(sys)
 #   Component 2: 2 param(s) [2, 100]
 # System hazard: h_sys(t) = sum_j h_j(t, theta_j)
 # Survival: S_sys(t) = exp(-H_sys(t)) = prod_j S_j(t, theta_j)
-# }
 ```

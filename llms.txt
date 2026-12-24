@@ -14,7 +14,14 @@ fitting — work automatically.
 
 ## Installation
 
-Install from [r-universe](https://queelius.r-universe.dev):
+Install from CRAN:
+
+``` r
+install.packages("serieshaz")
+```
+
+The development version is on
+[r-universe](https://queelius.r-universe.dev):
 
 ``` r
 install.packages("serieshaz", repos = "https://queelius.r-universe.dev")
@@ -71,8 +78,8 @@ for (j in 1:ncomponents(server)) {
 - **MLE fitting**: Fit series system parameters to observed failure data
   with [`fit()`](https://generics.r-lib.org/reference/fit.html)
 - **Introspection**:
-  [`ncomponents()`](https://queelius.github.io/serieshaz/reference/ncomponents.md),
-  [`component()`](https://queelius.github.io/serieshaz/reference/component.md),
+  [`ncomponents()`](https://rdrr.io/pkg/dist.structure/man/ncomponents.html),
+  [`component()`](https://rdrr.io/pkg/dist.structure/man/component.html),
   [`param_layout()`](https://queelius.github.io/serieshaz/reference/param_layout.md),
   [`component_hazard()`](https://queelius.github.io/serieshaz/reference/component_hazard.md),
   [`sample_components()`](https://queelius.github.io/serieshaz/reference/sample_components.md)
@@ -122,10 +129,32 @@ Create and identify series system distributions
 
 Examine and decompose series system components
 
-- [`ncomponents()`](https://queelius.github.io/serieshaz/reference/ncomponents.md)
-  : Get the number of components in a system
-- [`component()`](https://queelius.github.io/serieshaz/reference/component.md)
-  : Extract a component from a system
+- [`reexports`](https://queelius.github.io/serieshaz/reference/reexports.md)
+  [`hazard`](https://queelius.github.io/serieshaz/reference/reexports.md)
+  [`surv`](https://queelius.github.io/serieshaz/reference/reexports.md)
+  [`cdf`](https://queelius.github.io/serieshaz/reference/reexports.md)
+  [`inv_cdf`](https://queelius.github.io/serieshaz/reference/reexports.md)
+  [`sampler`](https://queelius.github.io/serieshaz/reference/reexports.md)
+  [`params`](https://queelius.github.io/serieshaz/reference/reexports.md)
+  [`loglik`](https://queelius.github.io/serieshaz/reference/reexports.md)
+  [`score`](https://queelius.github.io/serieshaz/reference/reexports.md)
+  [`hess_loglik`](https://queelius.github.io/serieshaz/reference/reexports.md)
+  [`assumptions`](https://queelius.github.io/serieshaz/reference/reexports.md)
+  [`fit`](https://queelius.github.io/serieshaz/reference/reexports.md)
+  [`ncomponents`](https://queelius.github.io/serieshaz/reference/reexports.md)
+  [`component`](https://queelius.github.io/serieshaz/reference/reexports.md)
+  [`phi`](https://queelius.github.io/serieshaz/reference/reexports.md)
+  [`min_paths`](https://queelius.github.io/serieshaz/reference/reexports.md)
+  [`min_cuts`](https://queelius.github.io/serieshaz/reference/reexports.md)
+  [`system_signature`](https://queelius.github.io/serieshaz/reference/reexports.md)
+  [`dfr_dist`](https://queelius.github.io/serieshaz/reference/reexports.md)
+  [`is_dfr_dist`](https://queelius.github.io/serieshaz/reference/reexports.md)
+  [`cum_haz`](https://queelius.github.io/serieshaz/reference/reexports.md)
+  [`dfr_exponential`](https://queelius.github.io/serieshaz/reference/reexports.md)
+  [`dfr_weibull`](https://queelius.github.io/serieshaz/reference/reexports.md)
+  [`dfr_gompertz`](https://queelius.github.io/serieshaz/reference/reexports.md)
+  [`dfr_loglogistic`](https://queelius.github.io/serieshaz/reference/reexports.md)
+  : Objects exported from other packages
 - [`param_layout()`](https://queelius.github.io/serieshaz/reference/param_layout.md)
   : Get the parameter layout for a system
 - [`component_hazard()`](https://queelius.github.io/serieshaz/reference/component_hazard.md)

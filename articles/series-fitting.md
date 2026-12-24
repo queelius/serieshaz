@@ -54,7 +54,7 @@ train <- data.frame(t = times, delta = rep(1L, n))
 
 summary(train$t)
 #>      Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
-#>   0.02386  21.45824  46.56538  53.75536  77.11423 193.31375
+#>   0.02389  21.45824  46.56539  53.75536  77.11422 193.31375
 ```
 
 ### Step 3: Fit the Model
@@ -65,31 +65,6 @@ solver <- fit(model)
 # Provide initial parameter guesses
 init_par <- c(1.5, 80, 0.02)
 result <- solver(train, par = init_par)
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
 ```
 
 ### Step 4: Extract Results
@@ -99,7 +74,7 @@ result <- solver(train, par = init_par)
 cat("True parameters:", true_par, "\n")
 #> True parameters: 2 100 0.01
 cat("Fitted parameters:", coef(result), "\n")
-#> Fitted parameters: 2.47432 109.1372 0.01211101
+#> Fitted parameters: 2.481775 109.1762 0.01212481
 
 # Log-likelihood at MLE
 cat("Log-likelihood:", logLik(result), "\n")
@@ -108,9 +83,9 @@ cat("Log-likelihood:", logLik(result), "\n")
 # Variance-covariance matrix
 vcov(result)
 #>              [,1]         [,2]         [,3]
-#> [1,] 0.2503925591   4.37634657 7.702069e-04
-#> [2,] 4.3763465699 139.44446132 1.998348e-02
-#> [3,] 0.0007702069   0.01998348 4.079105e-06
+#> [1,] 0.2545621688   4.43177977 7.793995e-04
+#> [2,] 4.4317797725 139.51098933 2.002333e-02
+#> [3,] 0.0007793995   0.02002333 4.088606e-06
 ```
 
 ## Initial Parameter Selection
@@ -141,102 +116,10 @@ for (init in init_guesses) {
         best_result <- res
     }
 }
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
 cat("Best log-likelihood:", best_ll, "\n")
 #> Best log-likelihood: -1475.163
 cat("Best parameters:", coef(best_result), "\n")
-#> Best parameters: 2.484501 109.2152 0.01213407
+#> Best parameters: 2.481735 109.1756 0.01212473
 ```
 
 ## Identifiability
@@ -259,17 +142,13 @@ exp_data <- data.frame(t = exp_samp(500), delta = rep(1L, 500))
 
 exp_solver <- fit(exp_sys)
 exp_result <- exp_solver(exp_data, par = c(0.15, 0.25, 0.25))
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
 
 cat("True sum of rates:", sum(true_rates), "\n")
 #> True sum of rates: 0.6
 cat("Fitted sum of rates:", sum(coef(exp_result)), "\n")
 #> Fitted sum of rates: 0.6033517
 cat("Individual rates (unreliable):", coef(exp_result), "\n")
-#> Individual rates (unreliable): 0.1344505 0.2344506 0.2344506
+#> Individual rates (unreliable): 0.1428842 0.2302338 0.2302338
 ```
 
 The sum is accurately estimated, but individual rates are not
@@ -294,29 +173,12 @@ mixed_data <- data.frame(t = mixed_samp(500), delta = rep(1L, 500))
 
 mixed_solver <- fit(mixed)
 mixed_result <- mixed_solver(mixed_data, par = c(1.5, 80, 0.02))
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
 
 cat("True:   shape=2.00, scale=100.0, rate=0.010\n")
 #> True:   shape=2.00, scale=100.0, rate=0.010
 cat(sprintf("Fitted: shape=%.2f, scale=%.1f, rate=%.3f\n",
             coef(mixed_result)[1], coef(mixed_result)[2], coef(mixed_result)[3]))
-#> Fitted: shape=2.49, scale=112.8, rate=0.013
+#> Fitted: shape=2.49, scale=112.7, rate=0.013
 ```
 
 ## Handling Censored Data
@@ -348,30 +210,13 @@ cat("Proportion censored:", round(1 - mean(delta), 3), "\n")
 # Fit with censored data
 solver <- fit(model)
 cens_result <- solver(cens_data, par = c(1.5, 80, 0.02))
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
 
 cat("True parameters:    ", true_par, "\n")
 #> True parameters:     2 100 0.01
 cat("Fitted (censored):  ", round(coef(cens_result), 4), "\n")
-#> Fitted (censored):   1.9106 105.7704 0.011
+#> Fitted (censored):   1.9175 106.2396 0.011
 cat("Fitted (uncensored):", round(coef(result), 4), "\n")
-#> Fitted (uncensored): 2.4743 109.1372 0.0121
+#> Fitted (uncensored): 2.4818 109.1762 0.0121
 ```
 
 Both the censored and uncensored fits recover parameters in the right
@@ -410,36 +255,7 @@ data_m1 <- data.frame(
 )
 
 r1 <- fit(m1)(data_m1, par = c(1.5, 80, 0.02))
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
 r2 <- fit(m2)(data_m1, par = c(1.5, 80, 1.2, 150))
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
 
 k1 <- length(coef(r1))
 k2 <- length(coef(r2))
@@ -452,10 +268,15 @@ aic2 <- -2 * ll2 + 2 * k2
 cat(sprintf("Model 1 (Weibull+Exp):    LL=%.2f, k=%d, AIC=%.2f\n", ll1, k1, aic1))
 #> Model 1 (Weibull+Exp):    LL=-1475.16, k=3, AIC=2956.33
 cat(sprintf("Model 2 (Weibull+Weibull): LL=%.2f, k=%d, AIC=%.2f\n", ll2, k2, aic2))
-#> Model 2 (Weibull+Weibull): LL=-1474.34, k=4, AIC=2956.68
+#> Model 2 (Weibull+Weibull): LL=-1474.11, k=4, AIC=2956.23
 cat("Preferred model (lower AIC):", ifelse(aic1 < aic2, "Model 1", "Model 2"), "\n")
-#> Preferred model (lower AIC): Model 1
+#> Preferred model (lower AIC): Model 2
 ```
+
+Model 1 generated these data, and it is the special case of Model 2 in
+which the second shape is 1. An AIC difference below about 2 does not
+separate two models, so system lifetimes alone do not tell them apart
+here.
 
 ### Model Assumptions
 
@@ -483,31 +304,6 @@ confidence intervals:
 
 ``` r
 result <- fit(m1)(data_m1, par = c(1.5, 80, 0.02))
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
-#> Warning in log(h_exact): NaNs produced
 est <- coef(result)
 se <- sqrt(diag(vcov(result)))
 
@@ -525,10 +321,10 @@ ci_table <- data.frame(
     Upper = ci_upper
 )
 print(ci_table, digits = 4)
-#>   Parameter  Estimate       SE     Lower     Upper
-#> 1     shape   2.47432  0.50039  1.493569   3.45507
-#> 2     scale 109.13719 11.80866 85.992646 132.28174
-#> 3      rate   0.01211  0.00202  0.008153   0.01607
+#>   Parameter  Estimate        SE     Lower     Upper
+#> 1     shape   2.48178  0.504542  1.492892   3.47066
+#> 2     scale 109.17620 11.811477 86.026128 132.32627
+#> 3      rate   0.01212  0.002022  0.008162   0.01609
 ```
 
 ### Delta Method for MTBF
@@ -548,7 +344,7 @@ S_fn <- surv(m1)
 
 # Wrap S_fn for integrate() which may pass vectorized t values
 compute_mtbf <- function(p) {
-    integrate(function(t) sapply(t, function(ti) S_fn(ti, par = p)),
+    integrate(function(t) vapply(t, function(ti) S_fn(ti, par = p), numeric(1)),
               0, Inf, subdivisions = 1000L)$value
 }
 

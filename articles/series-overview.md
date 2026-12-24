@@ -150,7 +150,7 @@ result <- suppressWarnings(solver(train, par = c(1.5, 80, 0.02)))
 cat("True parameters:  ", true_par, "\n")
 #> True parameters:   2 100 0.01
 cat("Fitted parameters:", round(coef(result), 3), "\n")
-#> Fitted parameters: 2.494 112.753 0.013
+#> Fitted parameters: 2.486 112.716 0.013
 ```
 
 With 500 observations and a mixed-type model (Weibull + exponential),

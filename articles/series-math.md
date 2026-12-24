@@ -198,97 +198,176 @@ cat("Has analytical cum_haz:", !is.null(sys_numerical$cum_haz_rate), "\n")
 The analytical path is faster and more precise, but the numerical
 fallback works correctly for any valid hazard function.
 
-## Score and Hessian
+## Score Function: Decomposed Gradient
 
 The log-likelihood for a series system with observed data
 $\left( t_{i},\delta_{i} \right)$ is:
 
-$$\ell(\theta) = \sum\limits_{i}\left\lbrack \delta_{i}\log h_{sys}\left( t_{i};\theta \right) - H_{sys}\left( t_{i};\theta \right) \right\rbrack$$
+$$\ell({\mathbf{θ}}) = \sum\limits_{i}\left\lbrack \delta_{i}\log h_{sys}\left( t_{i};{\mathbf{θ}} \right) - H_{sys}\left( t_{i};{\mathbf{θ}} \right) \right\rbrack$$
 
-where $\delta_{i} = 1$ for exact observations and $\delta_{i} = 0$ for
-right-censored observations.
+where $\delta_{i} = 1$ for exact observations, $\delta_{i} = 0$ for
+right-censored, and $\delta_{i} = - 1$ for left-censored.
 
-The score (gradient) and Hessian are computed via `numDeriv`:
+### The naive approach
+
+A generic gradient computation would apply
+[`numDeriv::grad`](https://rdrr.io/pkg/numDeriv/man/grad.html) to the
+full log-likelihood, perturbing the entire parameter vector $\mathbf{θ}$
+of length $P$. Each perturbation re-evaluates all $m$ component hazards
+at all $n$ observations, for a cost of $O(P \cdot n \cdot m)$.
+
+### How `serieshaz` decomposes the gradient
+
+The series structure admits a per-component decomposition. Because
+$H_{sys} = \sum_{j}H_{j}$ and $h_{sys} = \sum_{j}h_{j}$, the gradient
+with respect to component $k$’s parameters ${\mathbf{θ}}_{k}$ separates
+into two terms:
+
+$$\frac{\partial\ell}{\partial{\mathbf{θ}}_{k}} = \underset{\text{hazard derivative term}}{\underbrace{\sum\limits_{i:\,\delta_{i} = 1}\frac{1}{h_{sys}\left( t_{i} \right)}\frac{\partial h_{k}\left( t_{i} \right)}{\partial{\mathbf{θ}}_{k}}}}\; - \;\underset{\text{cumulative hazard derivative term}}{\underbrace{\sum\limits_{i}\frac{\partial H_{k}\left( t_{i} \right)}{\partial{\mathbf{θ}}_{k}}}}$$
+
+The two terms are computed differently:
+
+| Term                         | Method                                                                                                             | Cost                                                         |
+|------------------------------|--------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------|
+| Hazard derivative            | [`numDeriv::jacobian`](https://rdrr.io/pkg/numDeriv/man/jacobian.html) on $h_{k}\left( t,{\mathbf{θ}}_{k} \right)$ | $O\left( p_{k} \cdot n_{\text{exact}} \right)$ per component |
+| Cumulative hazard derivative | **Analytical** via all-censored trick (when the component provides `score_fn`)                                     | $O(n)$ per component                                         |
+| Cumulative hazard derivative | [`numDeriv::grad`](https://rdrr.io/pkg/numDeriv/man/grad.html) on $\sum_{i}H_{k}\left( t_{i} \right)$ (fallback)   | $O\left( p_{k} \cdot n \right)$ per component                |
+
+Total cost: $O(P \cdot n)$, versus $O(P \cdot n \cdot m)$ for the naive
+approach — roughly an $m$-fold speedup.
+
+### The all-censored trick
+
+The key insight for the cumulative hazard derivative is that a
+component’s own `score_fn` computes:
+
+$$\text{score}_{k}\left( {\mathbf{θ}}_{k} \right) = \sum\limits_{i}\delta_{i}\frac{\partial\log h_{k}\left( t_{i} \right)}{\partial{\mathbf{θ}}_{k}} - \sum\limits_{i}\frac{\partial H_{k}\left( t_{i} \right)}{\partial{\mathbf{θ}}_{k}}$$
+
+If we call `score_fn` with all observations marked as right-censored
+($\delta_{i} = 0$), the first sum vanishes and we get:
+
+$$\text{score}_{k}|_{\delta = 0} = - \sum\limits_{i}\frac{\partial H_{k}\left( t_{i} \right)}{\partial{\mathbf{θ}}_{k}}$$
+
+This extracts the cumulative hazard derivative analytically — no
+numerical differentiation needed. All built-in distributions
+(exponential, Weibull, Gompertz, log-logistic) provide `score_fn`, so
+this analytical path is the common case.
+
+### Numerical demonstration
 
 ``` r
 sys <- dfr_dist_series(list(
-    dfr_exponential(0.1),
-    dfr_exponential(0.2)
+    dfr_weibull(shape = 2, scale = 100),
+    dfr_exponential(0.01),
+    dfr_gompertz(a = 0.001, b = 0.05)
 ))
 
-# Generate some data
 set.seed(42)
-samp <- sampler(sys)
-times <- samp(50)
-df <- data.frame(t = times, delta = rep(1L, 50))
+times <- sampler(sys)(200)
+df <- data.frame(t = times, delta = rep(1L, 200))
 
-# Log-likelihood at true parameters
-ll <- loglik(sys)
-cat("Log-lik at true params:", ll(df), "\n")
-#> Log-lik at true params: -128.9726
-
-# Score at TRUE params (generally nonzero with finite n)
-sc <- score(sys)
-cat("Score at true params:", sc(df), "\n")
-#> Score at true params: -62.57988 -62.57988
-
-# Fit to find the MLE, then evaluate score there
-solver <- fit(sys)
-mle <- suppressWarnings(solver(df, par = c(0.15, 0.25)))
-cat("MLE:", coef(mle), "(sum:", sum(coef(mle)), ")\n")
-#> MLE: 0.05905292 0.1590529 (sum: 0.2181058 )
-cat("Score at MLE:", sc(df, par = coef(mle)), "\n")
-#> Score at MLE: -2.903142e-05 -2.90364e-05
-
-# Hessian at MLE — eigenvalues should be negative (negative definite)
-H <- hess_loglik(sys)
-hess_val <- H(df, par = coef(mle))
-cat("Hessian eigenvalues:", eigen(hess_val, symmetric = TRUE)$values, "\n")
-#> Hessian eigenvalues: -6.62385e-09 -2102.159
-```
-
-Note the distinction: the score at the *true* parameters is generally
-nonzero with finite data (the sample deviates from the population). At
-the *MLE*, the score is approximately zero by definition — it’s the
-first-order optimality condition. The Hessian’s negative eigenvalues
-confirm the MLE is a local maximum. For exponential series, only the sum
-of rates is identifiable, so individual MLE values may differ from the
-true rates even with large $n$.
-
-### Numerical Verification
-
-We can verify the score is indeed the gradient of the log-likelihood
-using finite differences:
-
-``` r
 par0 <- params(sys)
-eps <- 1e-5
-ll_fn <- loglik(sys)
 sc_fn <- score(sys)
+ll_fn <- loglik(sys)
 
-# Analytical score at par0
+# Decomposed score (what serieshaz computes internally)
 score_val <- sc_fn(df, par = par0)
 
-# Finite-difference approximation
+# Independent finite-difference verification
+eps <- 1e-6
 fd_score <- numeric(length(par0))
 for (k in seq_along(par0)) {
-    par_plus <- par_minus <- par0
-    par_plus[k] <- par0[k] + eps
-    par_minus[k] <- par0[k] - eps
-    fd_score[k] <- (ll_fn(df, par = par_plus) - ll_fn(df, par = par_minus)) / (2 * eps)
+    par_p <- par_m <- par0
+    par_p[k] <- par0[k] + eps
+    par_m[k] <- par0[k] - eps
+    fd_score[k] <- (ll_fn(df, par = par_p) - ll_fn(df, par = par_m)) / (2 * eps)
 }
 
-cat("Score (numDeriv):   ", score_val, "\n")
-#> Score (numDeriv):    -62.57988 -62.57988
-cat("Score (finite diff):", fd_score, "\n")
-#> Score (finite diff): -62.57988 -62.57988
-cat("Max absolute diff:  ", max(abs(score_val - fd_score)), "\n")
-#> Max absolute diff:   6.891987e-08
+result <- data.frame(
+    Parameter = c("shape", "scale", "rate", "a", "b"),
+    Decomposed = round(score_val, 6),
+    FiniteDiff = round(fd_score, 6),
+    AbsDiff = formatC(abs(score_val - fd_score), format = "e", digits = 1)
+)
+print(result, row.names = FALSE)
+#>  Parameter  Decomposed  FiniteDiff AbsDiff
+#>      shape    3.794193    3.794193 1.8e-08
+#>      scale    0.058314    0.058314 3.8e-08
+#>       rate -649.403469 -649.403460 9.0e-06
+#>          a 1793.754061 1793.760208 6.1e-03
+#>          b  328.806496  328.806494 2.9e-06
 ```
 
-The `numDeriv`-based score and the manual finite-difference
-approximation agree closely, confirming that the composed log-likelihood
-is being differentiated correctly through the parameter layout.
+The decomposed score and the finite-difference approximation agree to
+high precision across all five parameters, spanning three different
+distribution families.
+
+### Score at the MLE
+
+At the maximum likelihood estimate, the score should be approximately
+zero (the first-order optimality condition). We compare the score
+magnitude at the true parameters (generally nonzero with finite $n$)
+versus at the MLE:
+
+``` r
+sys2 <- dfr_dist_series(list(
+    dfr_weibull(shape = 2, scale = 100),
+    dfr_exponential(0.01)
+))
+
+set.seed(42)
+df2 <- data.frame(t = sampler(sys2)(300), delta = rep(1L, 300))
+
+sc2 <- score(sys2)
+cat("Score at true params:", round(sc2(df2), 4), "\n")
+#> Score at true params: 2.7316 -0.0614 378.5903
+
+solver <- fit(sys2)
+result <- suppressWarnings(solver(df2, par = c(1.5, 80, 0.02)))
+
+cat("MLE:                ", round(coef(result), 4), "\n")
+#> MLE:                 2.4818 109.1762 0.0121
+cat("Score at MLE:       ", round(sc2(df2, par = coef(result)), 6), "\n")
+#> Score at MLE:        -0.000226 -3e-06 0.039553
+```
+
+The score at the MLE is orders of magnitude smaller than at the true
+parameters, confirming the optimizer has found the stationary point.
+(The residual is due to finite optimizer tolerance, not a problem with
+the score computation.)
+
+### Decomposed Hessian
+
+The Hessian also exploits the series structure. It has a natural block
+decomposition into within-component and cross-component terms:
+
+**Within-component block** ($k = l$):
+$$\frac{\partial^{2}\ell}{\partial{\mathbf{θ}}_{k}\partial{\mathbf{θ}}_{k}^{\top}} = \sum\limits_{i:\,\delta_{i} = 1}\left\lbrack \frac{1}{h_{sys}\left( t_{i} \right)}\frac{\partial^{2}h_{k}}{\partial{\mathbf{θ}}_{k}\partial{\mathbf{θ}}_{k}^{\top}} - \frac{1}{h_{sys}\left( t_{i} \right)^{2}}\frac{\partial h_{k}}{\partial{\mathbf{θ}}_{k}}\frac{\partial h_{k}^{\top}}{\partial{\mathbf{θ}}_{k}} \right\rbrack - \sum\limits_{i}\frac{\partial^{2}H_{k}}{\partial{\mathbf{θ}}_{k}\partial{\mathbf{θ}}_{k}^{\top}}$$
+
+**Cross-component block** ($k \neq l$):
+$$\frac{\partial^{2}\ell}{\partial{\mathbf{θ}}_{k}\partial{\mathbf{θ}}_{l}^{\top}} = - \sum\limits_{i:\,\delta_{i} = 1}\frac{1}{h_{sys}\left( t_{i} \right)^{2}}\frac{\partial h_{k}}{\partial{\mathbf{θ}}_{k}}\frac{\partial h_{l}^{\top}}{\partial{\mathbf{θ}}_{l}}$$
+
+The cross-component blocks are free — they reuse the rate Jacobians
+already computed for the score. The cumulative hazard Hessian
+$\partial^{2}H_{k}/\partial{\mathbf{θ}}_{k}^{2}$ is extracted
+analytically via the all-censored trick on `hess_fn` when available. The
+rate Hessian $\partial^{2}h_{k}/\partial{\mathbf{θ}}_{k}^{2}$ uses
+[`numDeriv::hessian`](https://rdrr.io/pkg/numDeriv/man/hessian.html)
+per-component per observation.
+
+``` r
+H_fn <- hess_loglik(sys2)
+hess_val <- H_fn(df2, par = coef(result))
+evals <- round(eigen(hess_val, symmetric = TRUE)$values, 2)
+cat("Hessian eigenvalues at MLE:", evals, "\n")
+#> Hessian eigenvalues at MLE: -0.01 -8.8 -966926.1
+cat("Hessian is symmetric:", all.equal(hess_val, t(hess_val)), "\n")
+#> Hessian is symmetric: TRUE
+```
+
+All eigenvalues are negative, confirming the MLE is a local maximum.
+(For non-identifiable models like exponential-only series, one
+eigenvalue would be near zero.)
 
 ## Special Cases
 

@@ -49,10 +49,17 @@ For example, if component 1 has 2 parameters and component 2 has 1, then
 `cum_haz_rate`, the series system gets an analytical \\H\_{sys}(t) =
 \sum_j H_j(t)\\. Otherwise, falls back to numerical integration.
 
-**Score and Hessian**: Fall back to
-[`numDeriv::grad`](https://rdrr.io/pkg/numDeriv/man/grad.html) and
-[`numDeriv::hessian`](https://rdrr.io/pkg/numDeriv/man/hessian.html) on
-the (correct) composed log-likelihood.
+**Score and Hessian**: Both use a decomposed per-component approach
+rather than `numDeriv` on the full system log-likelihood. When
+components provide analytical `score_fn`/`hess_fn`, the cumulative
+hazard derivatives are computed analytically via the all-censored trick;
+the hazard derivatives use
+[`numDeriv::jacobian`](https://rdrr.io/pkg/numDeriv/man/jacobian.html)
+(score) or
+[`numDeriv::hessian`](https://rdrr.io/pkg/numDeriv/man/hessian.html)
+(Hessian) per-component. The Hessian exploits block structure:
+cross-component blocks use only the rate Jacobians already computed for
+the score.
 
 **Identifiability**: Exponential series systems are *not* identifiable
 from system-level data alone — only the sum of rates is identifiable.
@@ -60,6 +67,12 @@ When fitting to data, check `sum(coef(result))` rather than individual
 rate parameters. Mixed-type series systems (e.g., Weibull + Gompertz)
 are generally identifiable because the components have different hazard
 shapes.
+
+**Column names**: The system reads observation times and censoring
+indicators from the columns named by its components (`ob_col` and
+`delta_col` in
+[`dfr_dist`](https://queelius.github.io/flexhaz/reference/dfr_dist.html)).
+All components must use the same names.
 
 **Nested series**: A `dfr_dist_series` is itself a `dfr_dist`, so it can
 be used as a component in another series system. The resulting nested
@@ -73,9 +86,8 @@ these parent classes work automatically.
 
 [`is_dfr_dist_series`](https://queelius.github.io/serieshaz/reference/is_dfr_dist_series.md)
 for the type predicate,
-[`ncomponents`](https://queelius.github.io/serieshaz/reference/ncomponents.md)
-and
-[`component`](https://queelius.github.io/serieshaz/reference/component.md)
+[`ncomponents`](https://rdrr.io/pkg/dist.structure/man/ncomponents.html)
+and [`component`](https://rdrr.io/pkg/dist.structure/man/component.html)
 for introspection,
 [`param_layout`](https://queelius.github.io/serieshaz/reference/param_layout.md)
 for parameter index mapping,
@@ -96,7 +108,6 @@ Other series system:
 ## Examples
 
 ``` r
-# \donttest{
 library(flexhaz)
 
 # --- Basic exponential series ---
@@ -141,5 +152,4 @@ solver <- fit(sys)
 # coef(result)   # fitted parameters
 # vcov(result)   # variance-covariance matrix
 # logLik(result) # maximized log-likelihood
-# }
 ```
